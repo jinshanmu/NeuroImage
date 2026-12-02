@@ -8,7 +8,7 @@ body:
     id: version
     attributes:
       label: Software version and platform
-      description: Include the NeuroImage version, Linux distribution and browser version.
+      description: Include the NeuroImage version, OS version, CPU architecture and browser version.
     validations:
       required: true
   - type: textarea

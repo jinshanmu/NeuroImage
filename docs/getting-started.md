@@ -4,7 +4,7 @@ NeuroImage 1.0.0 provides local browsing of normal intracranial anatomy. The cur
 
 ## Install and start
 
-Follow the [Linux quickstart](linux-quickstart.md) or [installation and reproduction guide](installation-and-reproduction.md). Keep the dedicated `NeuroImage` Conda environment, software and build workspace on SSD. Keep acquired anatomy on the selected data drive.
+Follow the [macOS quickstart](macos-quickstart.md), [Linux quickstart](linux-quickstart.md) or [installation and reproduction guide](installation-and-reproduction.md). Keep the dedicated `NeuroImage` environment, software and build workspace on SSD. Keep acquired anatomy on the selected data drive.
 
 For an existing installation:
 

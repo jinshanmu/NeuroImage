@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 
@@ -20,10 +21,18 @@ from .model_geometry import read_source_geometry, save_model, validate_models
 
 def blender_runtime(recipe):
     executable = shutil.which("blender")
+    if executable is None and sys.platform == "darwin":
+        executable = shutil.which("Blender")
+        for folder in (Path.home() / "Applications", Path("/Applications")):
+            if executable is None:
+                executable = shutil.which(str(folder / "Blender.app/Contents/MacOS/Blender"))
     if executable is None:
-        raise ValueError("This source recipe requires the recorded Blender application runtime; install its declared version separately from the NeuroImage Conda environment")
-    result = subprocess.run([executable, "--version"], capture_output=True, text=True, timeout=30, check=True)
-    first = result.stdout.splitlines()[0]
+        raise ValueError(f"Install Blender {recipe['blender_version']} and add its executable directory to PATH")
+    try:
+        result = subprocess.run([executable, "--version"], capture_output=True, text=True, timeout=30, check=True)
+    except (OSError, subprocess.SubprocessError) as error:
+        raise ValueError(f"Unable to run Blender at {executable}: {error}") from error
+    first = result.stdout.partition("\n")[0].strip()
     if first != "Blender " + recipe["blender_version"]:
         raise ValueError(f"This source recipe requires Blender {recipe['blender_version']}; found {first}. Preserve this version or declare a new source recipe before changing geometric conversion.")
     return executable, first

@@ -10,10 +10,10 @@ include config/brainstem-navigator-iit-source-inventory-2026-10-26.json config/m
 include config/z-anatomy-complete-scope-2026-10-26.json
 include config/spl-nac-sulci-source-inventory-2026-10-26.json
 include scripts/prepare_thu_mra_cases.py scripts/complete_mug500_cases.py
-include install.sh scripts/install_linux.py
+include install.sh NeuroImage.command scripts/install.py
 include config/storage-portable.json
 include CODE_OF_CONDUCT.md GOVERNANCE.md PRIVACY.md
-include docs/learning-and-variation.md docs/linux-quickstart.md docs/dataset-installation.md
+include docs/learning-and-variation.md docs/linux-quickstart.md docs/macos-quickstart.md docs/dataset-installation.md
 include .github/PULL_REQUEST_TEMPLATE.md
 include LICENSE NOTICE README.md environment.yml requirements-core.lock.txt
 include CITATION.cff CHANGELOG.md CONTRIBUTING.md SECURITY.md requirements-dev.lock.txt

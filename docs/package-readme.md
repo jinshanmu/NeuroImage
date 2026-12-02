@@ -8,6 +8,10 @@ The complete 109-case THU inventory and its historical verification are archive 
 
 NeuroImage Atlas 1.0.0 is a local browser application for normal intracranial anatomy and normal anatomical variation. Command-line tools prepare original images, labels, probability fields, trajectories and source models as local atlas packages. The webpage opens those packages for anatomy browsing. Source definitions and coordinate systems remain attached to each dataset.
 
+## macOS installation
+
+Extract the Apple silicon release ZIP and run `bash install.sh --wheel neuroimage_atlas-1.1.0-py3-none-any.whl` with Micromamba or Conda available. The installer uses a project-local Python 3.12 environment and opens the viewer after preparing CerebrA. Use `NeuroImage.command` to reopen it. See `docs/macos-quickstart.md` for the default paths and how to add an atlas.
+
 ## Linux installation
 
 Linux x86_64, Conda and a WebGL2 browser are required. Extract the supplied source archive on SSD, then run:
@@ -20,12 +24,12 @@ bash install.sh --data-root /path/to/data/NeuroImage \
 The installer uses the dedicated `NeuroImage` Python 3.12 environment, installs pinned dependencies, builds the viewer, acquires and constructs the chosen atlas, validates it, and opens the workspace. A supplied wheel skips the frontend build:
 
 ```bash
-bash install.sh --wheel /path/to/neuroimage_atlas-1.0.0-py3-none-any.whl \
+bash install.sh --wheel /path/to/neuroimage_atlas-1.1.0-py3-none-any.whl \
   --data-root /path/to/data/NeuroImage \
   --state-root /path/to/ssd/NeuroImage-state --recipe cerebra
 ```
 
-The release is prepared locally for author review. Use the supplied artifacts. Node 24.21.0 is required only for source frontend builds and is obtained by the installer when needed. Blender is a separately installed application used for constructing Z-Anatomy. Optional source-inspection dependencies do not enable excluded datasets. Source-specific access instructions, including MIDA's manual acquisition, are in `docs/dataset-installation.md`.
+Node 24.21.0 is required only for source frontend builds and is obtained by the installer when needed. Blender is a separately installed application used for constructing Z-Anatomy. Source-specific access instructions, including MIDA's manual acquisition, are in `docs/dataset-installation.md`.
 
 ## Use and reproduce
 

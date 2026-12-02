@@ -1,6 +1,6 @@
-# Specialist anatomy on Linux
+# Specialist anatomy
 
-The specialist extension uses the same acquisition, construction, native-space viewing and teaching interfaces as the general brain atlas. Linux is the current acceptance target. Windows and macOS acceptance is deferred. The code distribution contains no acquired images, labels, trajectories or local atlas packages.
+The specialist extension uses the same acquisition, construction and native-space viewing interfaces as the general brain atlas. Use the [macOS quickstart](macos-quickstart.md) or [Linux quickstart](linux-quickstart.md) to install the software. Original images, labels, trajectories and built atlas packages are managed in the local data library.
 
 The current coverage table below describes enabled specialist sources. Later teaching-workflow and validation sections are historical records from `codex/release-testing`. Their IXI and Mouches examples are excluded from current acquisition, construction, discovery and opening. Source definitions, licenses, exclusion and inspection records, and saved-scene records are retained. User-authorized removal of out-of-scope data is documented in the [local data cleanup record](maintenance/local-data-cleanup-2026-10-24.md).
 
@@ -22,7 +22,7 @@ The original HCP abbreviation spreadsheet repeats left-side suffixes in the defi
 
 ## Historical source-to-teaching workflow
 
-Start the installed Linux workspace with separate data and state roots:
+Start the installed workspace with separate data and state roots:
 
 ```bash
 conda activate NeuroImage

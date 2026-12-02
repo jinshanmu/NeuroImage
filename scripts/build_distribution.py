@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import platform
 import shutil
 import subprocess
 import sys
@@ -15,7 +16,7 @@ import zipfile
 from audit_code_release import DATA_SUFFIXES
 
 ROOT = Path(__file__).resolve().parents[1]
-EXCLUDED = {"data", "downloads", "raw", "derivatives", "benchmarks", "cache", "exports", "tools", "node_modules", ".internal", "__pycache__"}
+EXCLUDED = {"data", "state", "downloads", "raw", "derivatives", "benchmarks", "cache", "exports", "tools", "node_modules", ".internal", "__pycache__"}
 PRIVATE_TEST_FILES = {"neuroimage/demo.py", "tests/test_demo.py", "scripts/prepare_release_model_fixture.py", "TEST_BRANCH_README.txt"}
 
 
@@ -38,7 +39,7 @@ def normalize_archive(path, epoch):
                         member.uid = member.gid = 0
                         member.uname = member.gname = ""
                         member.mtime = epoch
-                        member.mode = 0o755 if member.isdir() else 0o644
+                        member.mode = 0o755 if member.isdir() or Path(member.name).name == "NeuroImage.command" else 0o644
                         member.pax_headers = {}
                         target.addfile(member, source.extractfile(member) if member.isfile() else None)
     os.replace(temporary, path)
@@ -64,6 +65,36 @@ def audit_archive(path):
     with path.open("rb") as stream:
         checksum = hashlib.file_digest(stream, "sha256").hexdigest()
     return {"file": path.name, "bytes": path.stat().st_size, "sha256": checksum, "members": len(names), "acquired_data_files": 0}
+
+
+def build_macos_bundle(folder, version, epoch):
+    """Wrap the audited wheel with the macOS installation entry points."""
+    name = f"NeuroImage-{version}-macOS-arm64"
+    archive = folder / (name + ".zip")
+    temporary = archive.with_suffix(".zip.partial")
+    wheel = f"neuroimage_atlas-{version}-py3-none-any.whl"
+    audit_archive(folder / wheel)
+    files = {path: ROOT / path for path in (
+        "LICENSE", "NOTICE", "install.sh", "NeuroImage.command", "scripts/install.py",
+        "config/storage-portable.json", "requirements-core.lock.txt", "requirements-source-inspection.lock.txt",
+    )}
+    files.update({"README.md": ROOT / "docs/macos-quickstart.md",
+                  "dataset-installation.md": ROOT / "docs/dataset-installation.md",
+                  "atlas-format.md": ROOT / "docs/atlas-format.md",
+                  "maintenance/local-data-cleanup-2026-10-24.md": ROOT / "docs/maintenance/local-data-cleanup-2026-10-24.md",
+                  wheel: folder / wheel})
+    stamp = datetime.fromtimestamp(max(epoch, 315532800), timezone.utc).timetuple()[:6]
+    with zipfile.ZipFile(temporary, "w") as target:
+        for filename, source in sorted(files.items()):
+            item = zipfile.ZipInfo(f"{name}/{filename}", date_time=stamp)
+            item.create_system = 3
+            item.external_attr = (0o100755 if filename == "NeuroImage.command" else 0o100644) << 16
+            target.writestr(item, source.read_bytes(), compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+    os.replace(temporary, archive)
+    with archive.open("rb") as stream:
+        checksum = hashlib.file_digest(stream, "sha256").hexdigest()
+    return {"file": archive.name, "bytes": archive.stat().st_size, "sha256": checksum,
+            "members": len(files), "acquired_data_files": 0}
 
 
 def main():
@@ -97,6 +128,8 @@ def main():
             audit_archive(path)
             normalize_archive(path, int(env["SOURCE_DATE_EPOCH"]))
             records.append(audit_archive(path))
+    if (sys.platform, platform.machine()) == ("darwin", "arm64"):
+        records.append(build_macos_bundle(folder, version, int(env["SOURCE_DATE_EPOCH"])))
     result = {"status": "passed", "software_license": "Apache-2.0", "source_date_epoch": int(env["SOURCE_DATE_EPOCH"]), "data_policy": "No acquired imaging, labels, meshes or other data derivatives", "artifacts": records}
     (folder / "software-build.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))

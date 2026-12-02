@@ -12,7 +12,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="neuroimage", description="Local normal intracranial anatomy atlas")
     parser.add_argument("--version", action="version", version=__version__)
     sub = parser.add_subparsers(dest="command", required=True)
-    doctor = sub.add_parser("doctor", help="Check the Linux environment, viewer, dependencies and selected storage")
+    doctor = sub.add_parser("doctor", help="Check the environment, viewer, dependencies and selected storage")
     doctor.add_argument("--data-root", type=Path)
     doctor.add_argument("--state-root", type=Path)
     doctor.add_argument("--recipe", choices=recipe_names())

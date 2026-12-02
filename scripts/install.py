@@ -1,4 +1,4 @@
-"""One-command, resumable Linux installation in the NeuroImage environment."""
+"""One-command, resumable installation in the NeuroImage environment."""
 import argparse
 import hashlib
 import json
@@ -10,11 +10,17 @@ import shutil
 import subprocess
 import sys
 import tarfile
+from tempfile import TemporaryDirectory
 from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 NODE_VERSION = "24.21.0"
-NODE_SHA256 = "fd8e59d5a511510f6a298afb548f18c7d2b1be404d8b4a27d94fbe49f56cb2d6"
+# https://nodejs.org/dist/v24.21.0/SHASUMS256.txt
+NODE_RELEASES = {
+    ("linux", "x86_64"): ("linux-x64", "fd8e59d5a511510f6a298afb548f18c7d2b1be404d8b4a27d94fbe49f56cb2d6"),
+    ("darwin", "arm64"): ("darwin-arm64", "6239d4cf92d864487ec8cd3615038f7b67e7f58b77b21cd2f09ea9fbd68065fe"),
+}
+NPM_CLI = Path("lib/node_modules/npm/bin/npm-cli.js")
 
 
 def run(command, *, env=None):
@@ -23,20 +29,36 @@ def run(command, *, env=None):
 
 
 def pinned_node(selected=None):
+    distribution, checksum = NODE_RELEASES[sys.platform, platform.machine()]
+    system, arch = distribution.split("-")
+
+    def valid(directory):
+        binary = directory / "bin/node"
+        if not binary.is_file() or not (directory / NPM_CLI).is_file():
+            return False
+        try:
+            identity = subprocess.check_output(
+                [binary, "-p", "[process.version, process.platform, process.arch].join(' ')"], text=True
+            ).strip()
+        except (OSError, subprocess.CalledProcessError):
+            return False
+        return identity == f"v{NODE_VERSION} {system} {arch}"
+
     if selected:
         directory = selected.expanduser().resolve()
-        binary = directory / "bin/node"
-        if not binary.is_file() or subprocess.check_output([binary, "--version"], text=True).strip() != "v" + NODE_VERSION:
-            raise ValueError(f"The selected directory must contain Node {NODE_VERSION}")
+        if not valid(directory):
+            raise ValueError(f"The selected directory must contain Node {NODE_VERSION} and npm for {distribution}")
         return directory
     current = shutil.which("node")
-    if current and subprocess.check_output([current, "--version"], text=True).strip() == "v" + NODE_VERSION:
+    if current:
         directory = Path(current).resolve().parent.parent
-        if (directory / "lib/node_modules/npm/bin/npm-cli.js").is_file():
+        if valid(directory):
             return directory
-    target = ROOT / "tools" / f"node-v{NODE_VERSION}-linux-x64"
-    if (target / "bin/node").is_file():
-        return pinned_node(target)
+    target = ROOT / "tools" / f"node-v{NODE_VERSION}-{distribution}"
+    if target.exists():
+        if not target.is_symlink() and valid(target):
+            return target
+        raise ValueError(f"The existing Node directory is incomplete or has the wrong version: {target}. Move it aside and retry.")
     target.parent.mkdir(exist_ok=True)
     if target.parent.is_symlink() or shutil.disk_usage(ROOT).free < 2 * 1024**3:
         raise ValueError("Use a physical SSD checkout with at least 2 GiB free for the frontend toolchain")
@@ -57,18 +79,22 @@ def pinned_node(selected=None):
         partial.replace(archive)
     with archive.open("rb") as stream:
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
-    if digest != NODE_SHA256:
+    if digest != checksum:
         raise ValueError("The Node archive does not match the pinned official checksum; retained for inspection")
     # The npm CLI is invoked directly. Its optional shell links are unnecessary.
-    with tarfile.open(archive, "r:xz") as bundle:
+    with TemporaryDirectory(dir=target.parent) as temporary, tarfile.open(archive, "r:xz") as bundle:
+        staging = Path(temporary)
         for member in bundle:
-            path = target.parent / member.name
-            if not path.resolve().is_relative_to(target) or member.isdev():
+            path = staging / member.name
+            if not path.resolve().is_relative_to(staging / target.name) or member.isdev():
                 raise ValueError("Unexpected Node archive path")
             if member.issym() or member.islnk():
                 continue
-            bundle.extract(member, target.parent, filter="data")
-    return pinned_node(target)
+            bundle.extract(member, staging, filter="data")
+        if not valid(staging / target.name):
+            raise ValueError("The extracted Node distribution failed its runtime check")
+        (staging / target.name).rename(target)
+    return target
 
 
 def main():
@@ -87,8 +113,11 @@ def main():
     args = parser.parse_args()
     if Path(sys.prefix).name != "NeuroImage" or sys.version_info[:2] != (3, 12):
         raise ValueError("Use Python 3.12 in the dedicated NeuroImage Conda environment")
-    if sys.platform != "linux" or platform.machine() != "x86_64":
-        raise ValueError("The verified installer targets Linux x86_64")
+    if (sys.platform, platform.machine()) not in NODE_RELEASES:
+        raise ValueError("Use macOS arm64 or Linux x86_64")
+    if sys.platform == "darwin" and not args.install_only:
+        args.data_root = args.data_root or ROOT / "data"
+        args.state_root = args.state_root or ROOT / "state"
     if not args.install_only and (args.data_root is None or args.state_root is None):
         parser.error("Supply --data-root and --state-root, or choose --install-only")
     if not 1 <= args.port <= 65535:
@@ -127,7 +156,7 @@ def main():
     else:
         node = pinned_node(args.node)
         env["PATH"] = str(node / "bin") + os.pathsep + env.get("PATH", "")
-        run([node / "bin/node", node / "lib/node_modules/npm/bin/npm-cli.js", "ci", "--ignore-scripts", "--bin-links=false", "--no-audit", "--no-fund"], env=env)
+        run([node / "bin/node", node / NPM_CLI, "ci", "--ignore-scripts", "--bin-links=false", "--no-audit", "--no-fund"], env=env)
         run([node / "bin/node", ROOT / "scripts/third_party_notices.mjs"], env=env)
         run([node / "bin/node", ROOT / "node_modules/typescript/bin/tsc", "--noEmit"], env=env)
         run([node / "bin/node", ROOT / "node_modules/vite/bin/vite.js", "build"], env=env)
@@ -136,7 +165,10 @@ def main():
     # existing research environment do not determine this application's status.
     run([sys.executable, "-m", "neuroimage.cli", "doctor"], env=env)
     if args.install_only:
-        print("Installation complete. Activate NeuroImage and run neuroimage quickstart to build a source.")
+        if sys.platform == "darwin":
+            print("Installation complete. Use neuroimage quickstart to prepare an atlas or NeuroImage.command to open the workspace.")
+        else:
+            print("Installation complete. Activate NeuroImage and run neuroimage quickstart to build a source.")
         return
     command = [sys.executable, "-m", "neuroimage.cli", "quickstart", args.recipe,
                "--data-root", args.data_root, "--state-root", args.state_root,

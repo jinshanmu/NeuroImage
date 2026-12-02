@@ -1,10 +1,10 @@
 # Installation and reproduction
 
-This guide applies to NeuroImage Atlas **1.0.0**, prepared for author review. Use the supplied software artifacts. The [Linux quickstart](linux-quickstart.md) is the recommended installation route; the commands below explain the same components for development and reproduction.
+This guide applies to NeuroImage Atlas **1.1.0**. Use the [macOS quickstart](macos-quickstart.md) on Apple silicon and the [Linux quickstart](linux-quickstart.md) on Linux x86_64. The commands below explain the same components for development and reproduction.
 
 ## Runtime and dependencies
 
-Linux x86_64, Python 3.12 and Chromium with WebGL2 are the verified platform. Command-line acquisition and construction run without a display; viewing needs WebGL2. Keep the `NeuroImage` environment, software checkout, dependencies, temporary files and build outputs on SSD. Keep original anatomy, local atlases and scene/image exports on the selected data drive.
+Use Python 3.12 on Linux x86_64 or macOS arm64 and a browser with WebGL2. Command-line acquisition and construction run without a display. Keep the `NeuroImage` environment, software checkout, dependencies, temporary files and build outputs on SSD. Keep original anatomy, local atlases and scene/image exports on the selected data drive.
 
 | Component | Role | Recorded version |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ bash install.sh --data-root /path/to/data/NeuroImage \
   --state-root /path/to/ssd/NeuroImage-state --recipe cerebra
 ```
 
-Add `--wheel /path/to/neuroimage_atlas-1.0.0-py3-none-any.whl` to use the prebuilt viewer. Add `--install-only` to install software alone, or `--no-start` to finish acquisition and construction without starting the service. The installer creates the named environment when needed and uses the portable storage reserves. See [Linux quickstart](linux-quickstart.md) for every option, manual acquisition and capacity checks.
+Add `--wheel /path/to/neuroimage_atlas-1.1.0-py3-none-any.whl` to use the prebuilt viewer. Add `--install-only` to install software alone, or `--no-start` to finish acquisition and construction without starting the service. The installer creates the environment when needed and uses the portable storage reserves.
 
 For a manual developer installation into an existing `NeuroImage` environment:
 
@@ -57,7 +57,7 @@ neuroimage quickstart cerebra --data-root /path/to/data/NeuroImage \
   --storage-policy config/storage-portable.json --no-start
 ```
 
-The recipe records source URLs, terms, versions, expected sizes and checksums. The same interfaces support every source. The [dataset table](dataset-installation.md) lists the 19 families and 39 configurations, source access and application dependencies. MIDA requires the original archive from its official manual access page. Repeating a command resumes transfers and reuses verified sources and completed construction outputs.
+The recipe records source URLs, terms, versions, expected sizes and checksums. The same interfaces support every source. The [dataset table](dataset-installation.md) lists the source families, access methods and application dependencies. MIDA requires the original archive from its official manual access page. Repeating a command resumes transfers and reuses verified sources and completed construction outputs.
 
 The installer explicitly uses `config/storage-portable.json`: 10 GiB data-drive reserve and 2 GiB software-drive reserve, plus the selected recipe's additional working-space estimate. The workstation development profile retains larger 400 GiB and 60 GiB reserves. Inspect capacity estimates and choose an appropriate explicit profile for your own drives.
 

@@ -1,4 +1,4 @@
-"""Inspect a Linux installation and complete a resumable source-to-viewer setup."""
+"""Inspect an installation and complete a resumable source-to-viewer setup."""
 from importlib import metadata, util
 import json
 import math
@@ -50,12 +50,13 @@ def installation_report(*, data_root=None, state_root=None, recipe=None, storage
         checks.append({"name": name, "status": "passed" if passed else "failed" if required else "optional",
                        "detail": detail})
 
-    check("platform", sys.platform.startswith("linux") and platform.machine() == "x86_64",
-          f"{platform.system()} {platform.machine()}; release verification targets Linux x86_64")
+    machine = platform.machine()
+    check("platform", (sys.platform, machine) in {("linux", "x86_64"), ("darwin", "arm64")},
+          f"{platform.system()} {machine}; supported platforms are macOS arm64 and Linux x86_64")
     check("environment", Path(sys.prefix).name == "NeuroImage", "Use the dedicated NeuroImage Conda environment")
     check("python", sys.version_info[:2] == (3, 12), platform.python_version())
     web = Path(__file__).with_name("web") / "index.html"
-    check("offline_viewer", web.is_file(), "Built browser assets are present" if web.is_file() else "Run the Linux installer or install the wheel")
+    check("offline_viewer", web.is_file(), "Built browser assets are present" if web.is_file() else "Run the installer or install the wheel")
     dependencies = {}
     pending = ["neuroimage-atlas", "numpy", "scipy", "nibabel", "pynrrd", "scikit-image", "pydantic", "pillow", "SimpleITK"]
     while pending:
@@ -96,8 +97,14 @@ def installation_report(*, data_root=None, state_root=None, recipe=None, storage
     if recipe:
         source = load_recipe(recipe)
         if source.get("adapter") == "blender-source-surfaces":
-            check("blender", bool(shutil.which("blender")),
-                  f"Install the separate Blender application ({source['blender_version']}) and add it to PATH")
+            from .model_build import blender_runtime
+
+            try:
+                executable, version = blender_runtime(source)
+            except (OSError, ValueError) as error:
+                check("blender", False, str(error))
+            else:
+                check("blender", True, f"{version} at {executable}")
         if source.get("adapter") == "source-hdf5-ct-labels":
             check("hdf5", util.find_spec("h5py") is not None, "Install requirements-source-inspection.lock.txt for original HDF5 CT")
     return {"software": "NeuroImage Atlas", "version": __version__, "checks": checks,

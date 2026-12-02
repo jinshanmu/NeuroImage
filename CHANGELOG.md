@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 — macOS on Apple silicon, 2026-12-02
+
+- Add installation and a Finder launcher for macOS arm64, with a dedicated Python 3.12 environment, tool cache, data library and workspace state in the project by default.
+- Build the existing viewer with pinned native Node and Python dependencies, or install it from the included wheel. Discover the native Blender application for Z-Anatomy construction.
+- Retain the 1.0.0 anatomy browser, source recipes, atlas and scene formats, and Linux workflow.
+
 ## 1.0.0 — anatomy browsing simplification, 2026-10-20
 
 - Remove Teaching library, course management and presentation, Learning tools, guided lessons, identification practice, study records and notebook authoring/presentation from the formal branch. Preserve their complete implementation in `codex/release-testing`.

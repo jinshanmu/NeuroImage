@@ -2,7 +2,7 @@
 
 Explore normal intracranial neuroanatomy in a local web browser. NeuroImage brings independently acquired MRI, CT, source labels, surface models and tractography into a common workflow: obtain a source, build its local atlas, explore its native anatomy.
 
-**Version 1.0.0 is the formal release.** The software is licensed under Apache-2.0. Software archives contain code, recipes, schemas and documentation. Anatomical datasets are acquired separately under their own terms.
+**Version 1.1.0 adds support for macOS on Apple silicon.** The anatomy browser and data formats are shared with the Linux release. The software is licensed under Apache-2.0. Anatomical datasets are acquired separately under their own terms.
 
 ## What you can do
 
@@ -13,9 +13,19 @@ Explore normal intracranial neuroanatomy in a local web browser. NeuroImage brin
 
 The enabled anatomical collection contains 22 source configurations from 12 resource families, with 1,390 source-specific entries and 136 detailed topic–source bindings. NextBrain, IXI MRA, HumanBrainAtlas, Meso-vein MRI, VENAT, the Mouches arterial occurrence atlas, Human Inner Ear CT and the clinical TopCoW/TopBrain cohorts are excluded from the current application. Source definitions, licenses, exclusion and inspection records, and saved-scene records are retained. User-authorized removal of out-of-scope data is documented in the [local data cleanup record](docs/maintenance/local-data-cleanup-2026-10-24.md). Entry counts include repeated and overlapping source definitions. The formal release focuses on anatomy browsing; teaching libraries, courses and learning tools remain in `codex/release-testing`.
 
+## macOS installation
+
+On an Apple silicon Mac, extract the macOS release ZIP and run the following in the extracted folder with Micromamba or Conda on `PATH`:
+
+```bash
+bash install.sh --wheel neuroimage_atlas-1.1.0-py3-none-any.whl
+```
+
+The installer prepares CerebrA and opens the local browser workspace. Double-click `NeuroImage.command` to reopen it. The environment, tool cache, original data, built atlases and workspace state default to directories inside the extracted folder. Use `bash install.sh` from a source checkout to build the viewer locally. See the [macOS quickstart](docs/macos-quickstart.md) for paths, dependencies and adding datasets.
+
 ## Linux installation
 
-The verified platform is **Linux x86_64 with Python 3.12 and a WebGL2 browser**. Install [Conda](https://conda-forge.org/download/) on SSD first. Extract the software source archive or place this checkout on SSD. Choose a data-drive directory for acquired sources and atlases, and a separate SSD directory for workspace state.
+Use **Linux x86_64 with Python 3.12 and a WebGL2 browser**. Install [Conda](https://conda-forge.org/download/) on SSD first. Extract the software source archive or place this checkout on SSD. Choose a data-drive directory for acquired sources and atlases, and a separate SSD directory for workspace state.
 
 From the software directory:
 
@@ -31,7 +41,7 @@ This command creates or uses the **NeuroImage** Conda environment, installs pinn
 A supplied wheel includes the viewer and needs no Node installation:
 
 ```bash
-bash install.sh --wheel /path/to/neuroimage_atlas-1.0.0-py3-none-any.whl \
+bash install.sh --wheel /path/to/neuroimage_atlas-1.1.0-py3-none-any.whl \
   --data-root /path/to/data/NeuroImage \
   --state-root /path/to/ssd/NeuroImage-state --recipe cerebra
 ```
@@ -55,7 +65,7 @@ The page supports ordinary browser scrolling and zoom. A bookmarked atlas link r
 
 The viewer footer, scene-saving/import/export controls and image-export controls are preserved in `codex/release-testing` at commit `006221e`. Existing scene files and browser records are retained, and the CLI can still open a scene against its exact local atlas package. See the [footer preservation record](docs/development/anatomy-release-simplification.md#viewer-footer-update-2026-10-24).
 
-To restart the workspace:
+Use `NeuroImage.command` on macOS. On Linux, restart the workspace with:
 
 ```bash
 conda activate NeuroImage

@@ -10,7 +10,7 @@ Use `neuroimage recipes NAME` for the exact source version, input paths and lice
 | [CerebrA](https://nist.mni.mcgill.ca/cerebra/) | `cerebra` | Recipe-driven download and build | Pinned Python runtime |
 | [MIDA](https://itis.swiss/virtual-population/regional-human-models/mida-model) | `mida` | Manual original archive; automated extraction and build | Pinned Python runtime |
 | [CIT168](https://osf.io/jkzwp/) | `cit168_native` | Recipe-driven download and build | Pinned Python runtime |
-| [Brainstem Navigator](https://www.nitrc.org/projects/brainstemnavig/) | `brainstem_navigator_mni` | Recipe-driven download and build | Pinned Python runtime |
+| [Brainstem Navigator](https://www.nitrc.org/projects/brainstemnavig/) | `brainstem_navigator_mni`, `brainstem_navigator_iit` | Original v1.0 archive from the publisher's agreement page; automated extraction and build | Pinned Python runtime |
 | [Julich-Brain](https://doi.org/10.25493/56EM-75H) | `julich_selected` | Recipe-driven download and build | Pinned Python runtime |
 | [SUIT](https://github.com/DiedrichsenLab/cerebellar_atlases/tree/6857dfa732de6dd60c94da2f84d0b15ccf316618) | `suit_cerebellum` | Recipe-driven download and build | Pinned Python runtime |
 | [Z-Anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy/tree/9de5d6912a1b0df9cab739d57f00e036b0496ddc) | `z_anatomy` | Recipe-driven download and build | Blender 5.2.2 LTS as a separate application |
@@ -24,6 +24,8 @@ NextBrain, IXI MRA, HumanBrainAtlas, Meso-vein MRI, VENAT, the Mouches arterial 
 ## Manual source files
 
 MIDA requires its official access workflow. Run a dry run to obtain the access-page URL and exact `downloads/mida/MIDA.zip` destination. Save the unchanged archive there and repeat the command. The software verifies its size and checksum before extraction.
+
+Brainstem Navigator v1.0 presents a license agreement before serving the ZIP. Review it in your browser and save the original `BrainstemNavigatorv1.0.zip` in `downloads/brainstem_navigator/` under the data root. Both recipes reuse the same verified archive. [Official v1.0 download](https://www.nitrc.org/frs/download.php/17380/BrainstemNavigatorv1.0.zip).
 
 If a publisher changes an automatic download endpoint or requires a browser interaction, inspect the selected recipe. Obtain the exact pinned original file from the official source, place it at the reported archive or input destination, and repeat acquisition. Preserve the expected file name and content. A different source version requires a reviewed recipe update rather than replacing a conflicting original.
 
